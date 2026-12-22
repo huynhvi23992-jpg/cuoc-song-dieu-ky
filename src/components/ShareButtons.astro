@@ -1,0 +1,28 @@
+---
+interface Props { url: string }
+const { url } = Astro.props;
+---
+<div class="share" data-url={url}>
+  <a class="btn light" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener">Chia sẻ Facebook<span class="sr"> (mở cửa sổ mới)</span></a>
+  <button class="btn light" type="button" hidden>Sao chép link</button>
+  <span role="status"></span>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('.share').forEach((box) => {
+    const button = box.querySelector('button')!;
+    const status = box.querySelector('[role=status]')!;
+    if (!navigator.clipboard) return;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(box.dataset.url!);
+        status.textContent = 'Đã sao chép link';
+      } catch {
+        status.textContent = 'Trình duyệt không cho sao chép, bạn chép link trên thanh địa chỉ nhé';
+      }
+    });
+  });
+</script>
+<style>
+  .share { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+</style>

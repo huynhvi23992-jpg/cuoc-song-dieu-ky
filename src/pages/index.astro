@@ -1,0 +1,94 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Cover from '../components/Cover.astro';
+import PostCard from '../components/PostCard.astro';
+import TopicChart from '../components/TopicChart.astro';
+import TopicGrid from '../components/TopicGrid.astro';
+import { SITE } from '../config';
+import { SCENES } from '../lib/art';
+import { getPosts } from '../lib/posts';
+import { formatDate, readingTime } from '../lib/text';
+const posts = await getPosts();
+const featured = posts.find((p) => p.data.featured) ?? posts[0];
+const latest = posts.filter((p) => p !== featured).slice(0, 4);
+const minutes = posts.reduce((sum, p) => sum + readingTime(p.body), 0);
+const count = new Map<string, number>();
+for (const tag of posts.flatMap((p) => p.data.tags)) count.set(tag, (count.get(tag) ?? 0) + 1);
+const tags = [...count].sort((a, b) => b[1] - a[1]).slice(0, 12);
+---
+<Layout>
+  <div class="board">
+    <section class="tile hero">
+      <div class="text">
+        <h1>{SITE.name}</h1>
+        <p>Chuyện về một tách trà sáng, bữa cơm nhà và những ngày bình thường đáng nhớ.</p>
+        <a class="btn" href="/bai-viet/">Đọc bài viết</a>
+      </div>
+      <svg viewBox="0 0 1200 630" preserveAspectRatio="xMidYMax slice" aria-hidden="true" set:html={SCENES.balcony} />
+    </section>
+    <div class="side">
+      <p class="tile stat" style="background:#8fdcc8"><b>{posts.length}</b> bài viết</p>
+      <p class="tile stat" style="background:#c9b3ff"><b>{minutes}</b> phút để đọc hết</p>
+      <section class="tile line chart"><h2>Bài viết theo chủ đề</h2><TopicChart posts={posts} /></section>
+    </div>
+    {featured && <section class="tile line featured"><h2>Bài nổi bật</h2><PostCard post={featured} /></section>}
+    <section class="tile line latest">
+      <div class="top"><h2>Bài mới nhất</h2><a href="/bai-viet/">Xem tất cả</a></div>
+      <ul class="plain">
+        {latest.map((p) => (
+          <li><Cover post={p} sizes="120px" /><div><h3><a href={`/bai-viet/${p.id}/`}>{p.data.title}</a></h3><p class="meta">{formatDate(p.data.date)}</p></div></li>
+        ))}
+      </ul>
+    </section>
+    <section class="full"><h2>Chủ đề</h2><TopicGrid posts={posts} /></section>
+    {tags.length > 0 && (
+      <section class="tile full tags"><h2>Tìm theo thẻ</h2>
+        <ul class="plain">{tags.map(([t]) => <li><a href={`/bai-viet/?q=${encodeURIComponent(t)}`}>{t}</a></li>)}</ul>
+      </section>
+    )}
+  </div>
+</Layout>
+<style>
+  .board { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; }
+  .board h2 { font-size: 1.45rem; }
+  .tile { padding: 24px; border-radius: var(--radius); }
+  .line { border: 2px solid var(--line); }
+  .full { grid-column: 1 / -1; }
+
+  .hero { grid-column: span 8; display: grid; grid-template-rows: auto 1fr; padding: 0; background: var(--sun); overflow: hidden; }
+  .hero .text { position: relative; z-index: 1; display: grid; gap: 14px; justify-items: start; padding: 32px 32px 8px; }
+  .hero h1 { font-size: clamp(2.5rem, 4.6vw, 3.75rem); line-height: 1.05; }
+  .hero p { max-width: 42ch; font-size: 1.15rem; }
+  .hero svg { width: 100%; height: 100%; min-height: 280px; max-height: 380px; align-self: end; overflow: visible; }
+
+  .side { grid-column: span 4; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 20px; }
+  .stat { padding: 18px 20px; line-height: 1.35; }
+  .stat b { display: block; font: 800 3.2rem/1.1 var(--title); }
+  .chart { grid-column: 1 / -1; display: grid; grid-template-rows: auto 1fr; }
+  .chart h2 { margin-bottom: 10px; }
+
+  .featured { grid-column: span 7; display: grid; gap: 16px; align-content: start; }
+  .latest { grid-column: span 5; }
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; }
+  .latest li { position: relative; display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: center; padding-block: 16px; }
+  .latest li + li { border-top: 2px solid var(--line); }
+  .latest li :global(.cover) { border-radius: 12px; aspect-ratio: 4 / 3; }
+  .latest h3 { font-size: 1.15rem; line-height: 1.25; }
+  .latest h3 a { text-decoration: none; }
+  .latest h3 a::after { content: ''; position: absolute; inset: 0; }
+  .latest li:hover h3 a { text-decoration: underline; }
+  .latest h3 a:focus-visible { outline: none; box-shadow: none; }
+  .latest h3 a:focus-visible::after { outline: 3px solid var(--ink); border-radius: 12px; }
+
+  section.full > h2 { margin-block: 8px 14px; }
+  .tags { background: #ffe9b3; }
+  .tags ul { display: flex; flex-wrap: wrap; gap: 10px; }
+  .tags a { display: flex; align-items: center; min-height: 44px; padding: 6px 18px; border-radius: 999px; background: #fff; text-decoration: none; }
+  .tags a:hover { background: var(--ink); color: #fff; }
+
+  @media (max-width: 900px) {
+    .hero, .side, .featured, .latest { grid-column: 1 / -1; }
+    .hero svg { min-height: 0; height: auto; aspect-ratio: 1200 / 630; max-height: none; }
+  }
+  @media (max-width: 560px) { .board { gap: 14px; } .tile:not(.hero) { padding: 18px; } .hero .text { padding: 24px 20px 4px; } }
+</style>

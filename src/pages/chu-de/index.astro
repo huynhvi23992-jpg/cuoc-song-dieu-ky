@@ -1,0 +1,11 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import TopicGrid from '../../components/TopicGrid.astro';
+import { getPosts } from '../../lib/posts';
+const posts = await getPosts();
+---
+<Layout title="Chủ đề" description="Năm chủ đề của blog: sống chậm, gia đình, phát triển bản thân, đi và trải nghiệm, góc bếp.">
+  <div class="pagehead head2"><h1>Chủ đề</h1><p>Chọn điều bạn muốn đọc hôm nay.</p></div>
+  <TopicGrid posts={posts} heading="h2" />
+</Layout>
+<style>.head2 { margin-bottom: 20px; }</style>

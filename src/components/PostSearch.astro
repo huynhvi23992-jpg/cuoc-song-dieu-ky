@@ -1,0 +1,89 @@
+---
+import PostCard from './PostCard.astro';
+import { TOPICS } from '../config';
+import { normalize } from '../lib/text';
+import type { Post } from '../lib/posts';
+interface Props { posts: Post[] }
+const { posts } = Astro.props;
+const index = (p: Post) => normalize([p.data.title, p.data.summary, TOPICS[p.data.topic].name, ...p.data.tags].join(' '));
+---
+<div id="tim-bai">
+  <form role="search" hidden>
+    <div class="q">
+      <label for="q">Tìm bài viết</label>
+      <input id="q" name="q" type="search" placeholder="Ví dụ: uống trà, bữa cơm" autocomplete="off" />
+    </div>
+    <fieldset>
+      <legend>Chủ đề</legend>
+      <div class="chips">
+        <label><input type="radio" name="chu-de" value="" checked /><span>Tất cả</span></label>
+        {Object.entries(TOPICS).map(([id, t]) => <label style={`--c:${t.color}`}><input type="radio" name="chu-de" value={id} /><span>{t.name}</span></label>)}
+      </div>
+    </fieldset>
+  </form>
+  <p class="status" role="status">{posts.length} bài viết</p>
+  <ul class="plain grid">{posts.map((p) => <li data-topic={p.data.topic} data-text={index(p)}><PostCard post={p} /></li>)}</ul>
+  <div class="empty" hidden>
+    <p>Chưa có bài nào khớp. Bạn thử từ khác hoặc xem lại tất cả bài viết nhé.</p>
+    <button class="btn light" type="button">Xem tất cả bài viết</button>
+  </div>
+</div>
+<script>
+  import { matches } from '../lib/text';
+  const root = document.getElementById('tim-bai');
+  if (root) {
+    const form = root.querySelector('form')!;
+    const input = form.querySelector<HTMLInputElement>('#q')!;
+    const radios = [...form.querySelectorAll<HTMLInputElement>('[type=radio]')];
+    const items = [...root.querySelectorAll<HTMLElement>('li[data-topic]')];
+    const status = root.querySelector('.status')!;
+    const empty = root.querySelector<HTMLElement>('.empty')!;
+
+    const apply = () => {
+      const q = input.value.trim();
+      const topic = radios.find((r) => r.checked)?.value ?? '';
+      let n = 0;
+      for (const li of items) {
+        li.hidden = !((!topic || li.dataset.topic === topic) && matches(li.dataset.text!, q));
+        if (!li.hidden) n++;
+      }
+      status.textContent = q ? `${n} bài viết khớp với “${q}”` : `${n} bài viết`;
+      empty.hidden = n > 0;
+      const url = new URL(location.href);
+      q ? url.searchParams.set('q', q) : url.searchParams.delete('q');
+      topic ? url.searchParams.set('chu-de', topic) : url.searchParams.delete('chu-de');
+      try { history.replaceState(null, '', url); } catch { /* khung xem trước có thể chặn */ }
+    };
+
+    const params = new URLSearchParams(location.search);
+    input.value = params.get('q') ?? '';
+    const wanted = radios.find((r) => r.value === params.get('chu-de'));
+    if (wanted) wanted.checked = true;
+    form.hidden = false;
+    form.addEventListener('input', apply);
+    form.addEventListener('submit', (e) => { e.preventDefault(); apply(); });
+    empty.querySelector('button')!.addEventListener('click', () => {
+      input.value = '';
+      radios[0]!.checked = true;
+      apply();
+      input.focus();
+    });
+    apply();
+  }
+</script>
+<style>
+  form { display: grid; gap: 22px; }
+  .q { display: grid; gap: 8px; max-width: 560px; }
+  fieldset { border: 0; margin: 0; padding: 0; }
+  legend { font-weight: 700; padding: 0; margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chips label { position: relative; }
+  .chips input { position: absolute; inset: 0; min-height: 0; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .chips span { display: flex; align-items: center; min-height: 44px; padding: 6px 18px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; font-size: 1rem; }
+  .chips input:hover + span { background: var(--c, var(--line)); }
+  .chips input:checked + span { background: var(--c, var(--ink)); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  .chips label:first-child input:checked + span { color: #fff; }
+  .chips input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .status { margin-block: 32px 20px; font-weight: 700; }
+  .empty { display: grid; gap: 18px; justify-items: start; padding: 32px; border-radius: var(--radius); background: var(--sun); }
+</style>

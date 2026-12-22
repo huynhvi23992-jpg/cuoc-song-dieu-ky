@@ -1,0 +1,10 @@
+---
+import { TOPICS, type TopicId } from '../config';
+interface Props { topic: TopicId }
+const { topic } = Astro.props;
+---
+<a class="tag" href={`/chu-de/${topic}/`} style={`background:${TOPICS[topic].color}`}>{TOPICS[topic].name}</a>
+<style>
+  .tag { position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 32px; padding: 3px 14px; border-radius: 999px; font-size: .9375rem; font-weight: 700; text-decoration: none; }
+  .tag:hover { text-decoration: underline; }
+</style>

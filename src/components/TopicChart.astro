@@ -1,0 +1,24 @@
+---
+import { TOPICS } from '../config';
+import type { Post } from '../lib/posts';
+interface Props { posts: Post[] }
+const { posts } = Astro.props;
+const rows = Object.entries(TOPICS).map(([id, t]) => ({ id, ...t, n: posts.filter((p) => p.data.topic === id).length }));
+const max = Math.max(1, ...rows.map((r) => r.n));
+---
+<ul class="plain">
+  {rows.map((r) => (
+    <li><a href={`/chu-de/${r.id}/`}>
+      <span>{r.name}</span><b>{r.n}<span class="sr"> bài viết</span></b>
+      <span class="bar" aria-hidden="true"><i style={`width:${(r.n / max) * 100}%`}></i></span>
+    </a></li>
+  ))}
+</ul>
+<style>
+  ul { display: grid; gap: 6px; align-content: space-between; }
+  a { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 6px 0; font-size: 1rem; line-height: 1.4; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .bar { grid-column: 1 / -1; height: 10px; }
+  i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--ink); }
+  a:hover i { background: var(--coral-ink); }
+</style>

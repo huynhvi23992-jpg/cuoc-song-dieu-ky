@@ -1,0 +1,16 @@
+---
+import { SITE } from '../config';
+---
+<footer>
+  <p><strong>© {new Date().getFullYear()} {SITE.name}</strong><br />{SITE.description}</p>
+  <ul class="plain">
+    <li><a href="/gioi-thieu/">Giới thiệu</a></li><li><a href="/lien-he/">Liên hệ</a></li><li><a href="/rss.xml">Theo dõi qua RSS</a></li>
+  </ul>
+</footer>
+<style>
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 40px; max-width: 1248px; margin-inline: auto; padding: 28px 24px 36px; font-size: .9375rem; }
+  p { max-width: 62ch; }
+  ul { display: flex; flex-wrap: wrap; gap: 0 22px; }
+  a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (max-width: 560px) { footer { padding-inline: 16px; } }
+</style>

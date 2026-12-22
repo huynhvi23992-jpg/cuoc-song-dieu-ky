@@ -1,0 +1,63 @@
+---
+import { SITE } from '../config';
+const endpoint = SITE.contactEndpoint;
+---
+<form id="lien-he-form" method="post" action={endpoint || undefined} data-endpoint={endpoint}>
+  <p>Các ô có ghi “bắt buộc” cần được điền.</p>
+  <div><label for="ten">Tên của bạn (bắt buộc)</label><input id="ten" name="ten" autocomplete="name" required maxlength="80" aria-describedby="ten-loi" /><p class="error" id="ten-loi"></p></div>
+  <div><label for="email">Email (bắt buộc)</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="ten@vidu.vn" aria-describedby="email-loi" /><p class="error" id="email-loi"></p></div>
+  <div><label for="loi-nhan">Lời nhắn (bắt buộc)</label><textarea id="loi-nhan" name="loi-nhan" rows="6" required maxlength="3000" aria-describedby="loi-nhan-loi"></textarea><p class="error" id="loi-nhan-loi"></p></div>
+  <div class="trap" aria-hidden="true"><label for="website">Bỏ trống ô này</label><input id="website" name="_gotcha" tabindex="-1" autocomplete="off" /></div>
+  <button class="btn" type="submit">Gửi lời nhắn</button>
+  <p class="result" role="status"></p>
+</form>
+<script>
+  const form = document.getElementById('lien-he-form') as HTMLFormElement | null;
+  if (form) {
+    const result = form.querySelector<HTMLElement>('.result')!;
+    const button = form.querySelector('button')!;
+    const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]')];
+    form.noValidate = true;
+
+    const check = (f: HTMLInputElement | HTMLTextAreaElement) => {
+      const message = !f.value.trim() ? 'Bạn chưa điền ô này.' : !f.validity.valid ? 'Email chưa đúng, ví dụ đúng: ten@vidu.vn' : '';
+      document.getElementById(`${f.id}-loi`)!.textContent = message;
+      f.setAttribute('aria-invalid', String(!!message));
+      return !message;
+    };
+    fields.forEach((f) => f.addEventListener('input', () => f.getAttribute('aria-invalid') === 'true' && check(f)));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      result.textContent = '';
+      const bad = fields.filter((f) => !check(f));
+      if (bad.length) return bad[0]!.focus();
+      if (!form.dataset.endpoint) {
+        result.textContent = 'Biểu mẫu chưa được kết nối nên lời nhắn chưa gửi đi.';
+        return;
+      }
+      button.disabled = true;
+      result.textContent = 'Đang gửi…';
+      try {
+        const res = await fetch(form.dataset.endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(String(res.status));
+        form.reset();
+        result.textContent = 'Đã gửi. Cảm ơn bạn đã nhắn cho blog!';
+      } catch {
+        result.textContent = 'Chưa gửi được. Nội dung vẫn còn trong ô, bạn thử lại sau ít phút nhé.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>
+<style>
+  form { display: grid; gap: 20px; }
+  form > div:not(.trap) { display: grid; gap: 6px; }
+  .btn { justify-self: start; }
+  .error { color: var(--coral-ink); font-weight: 700; }
+  .error:empty { display: none; }
+  [aria-invalid='true'] { border-color: var(--coral-ink); }
+  .result { font-weight: 700; min-height: 1.7em; }
+  .trap { position: absolute; left: -9999px; }
+</style>

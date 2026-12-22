@@ -1,0 +1,26 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE } from '../config';
+import { SCENES } from '../lib/art';
+---
+<Layout title="Giới thiệu" description="Blog Cuộc Sống Diệu Kỳ viết về điều gì và viết cho ai.">
+  <div class="pagehead"><div class="wrap"><h1>Giới thiệu</h1><p>{SITE.name} là nơi giữ lại những chuyện nhỏ của mỗi ngày.</p></div></div>
+  <div class="wrap band cols">
+    <div class="prose">
+      <!-- NỘI DUNG MẪU: thay bằng câu chuyện của người viết -->
+      <p>Blog bắt đầu từ một suy nghĩ đơn giản: phần lớn cuộc đời là những ngày bình thường, nên những ngày ấy cũng đáng được kể lại.</p>
+      <h2>Blog viết về điều gì</h2>
+      <p>Một tách trà sáng, mâm cơm có đủ người, chuyến xe buýt không vội, món canh nấu lần đầu. Mỗi bài là một câu chuyện ngắn, đọc trong vài phút.</p>
+      <h2>Người viết</h2>
+      <p class="sample">Phần này đang chờ lời giới thiệu của người viết: tên, công việc và lý do mở blog.</p>
+      <p><a class="btn" href="/lien-he/">Gửi lời nhắn</a></p>
+    </div>
+    <svg viewBox="0 0 1200 630" preserveAspectRatio="xMidYMid slice" aria-hidden="true" set:html={SCENES.rain} />
+  </div>
+</Layout>
+<style>
+  .cols { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; }
+  .cols > svg { width: 100%; height: 100%; min-height: 320px; border-radius: var(--radius); }
+  .sample { padding: 16px 20px; border: 2px dashed var(--ink); border-radius: 14px; }
+  @media (max-width: 860px) { .cols { grid-template-columns: 1fr; } .cols > svg { min-height: 0; height: auto; } }
+</style>

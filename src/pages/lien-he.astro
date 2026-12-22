@@ -1,0 +1,18 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { SITE } from '../config';
+---
+<Layout title="Liên hệ" description="Gửi lời nhắn, góp ý hoặc câu chuyện của bạn cho blog Cuộc Sống Diệu Kỳ.">
+  <div class="pagehead" style="--bg:#ff8f7d"><div class="wrap"><h1>Liên hệ</h1><p>Bạn có câu chuyện muốn kể hay góp ý cho blog? Nhắn ở đây nhé.</p></div></div>
+  <div class="narrow band">
+    {!SITE.contactEndpoint && <p class="note">Biểu mẫu chưa được kết nối nơi nhận tin nên hiện chưa gửi được.</p>}
+    <ContactForm />
+    {SITE.contactEmail && <p class="mail">Hoặc viết thư tới <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a></p>}
+  </div>
+</Layout>
+<style>
+  .narrow { max-width: 640px; }
+  .note { margin-bottom: 24px; padding: 12px 18px; border: 2px dashed var(--ink); border-radius: 14px; }
+  .mail { margin-top: 24px; }
+</style>

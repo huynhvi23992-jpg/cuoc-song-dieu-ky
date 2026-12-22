@@ -1,0 +1,52 @@
+---
+import { render } from 'astro:content';
+import { getImage } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import Cover from '../../components/Cover.astro';
+import PostCard from '../../components/PostCard.astro';
+import ShareButtons from '../../components/ShareButtons.astro';
+import TopicTag from '../../components/TopicTag.astro';
+import { TOPICS } from '../../config';
+import { getPosts, related, type Post } from '../../lib/posts';
+import { formatDate, readingTime } from '../../lib/text';
+
+export async function getStaticPaths() {
+  const all = await getPosts();
+  return all.map((post) => ({ params: { id: post.id }, props: { post, more: related(post, all) } }));
+}
+interface Props { post: Post; more: Post[] }
+const { post, more } = Astro.props;
+const { title, summary, date, topic, art, image, sample, tags } = post.data;
+const { Content } = await render(post);
+const og = image ? (await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src : `/og/${art}.png`;
+---
+<Layout title={title} description={summary} ogImage={og} article={{ date }}>
+  <article style={`--bg:${TOPICS[topic].color}`}>
+    <header>
+      <div class="col">
+        <TopicTag topic={topic} />
+        <h1>{title}</h1>
+        <p class="lead">{summary}</p>
+        <p><time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>, đọc {readingTime(post.body)} phút</p>
+      </div>
+    </header>
+    <div class="col cover-row"><Cover post={post} sizes="(max-width: 900px) 100vw, 860px" priority /></div>
+    <div class="col text">
+      {sample && <p class="sample">Đây là bài mẫu để xem trước giao diện, sẽ được thay bằng bài viết thật.</p>}
+      <div class="prose"><Content /></div>
+      {tags.length > 0 && <p class="meta tags">Thẻ: {tags.map((t, i) => <>{i > 0 && ', '}<a href={`/bai-viet/?q=${encodeURIComponent(t)}`}>{t}</a></>)}</p>}
+      <ShareButtons url={new URL(Astro.url.pathname, Astro.site).href} />
+    </div>
+  </article>
+  {more.length > 0 && <section class="wrap band"><div class="head"><h2>Đọc tiếp</h2></div><ul class="plain grid">{more.map((p) => <li><PostCard post={p} /></li>)}</ul></section>}
+</Layout>
+<style>
+  .col { width: min(860px, 100%); margin-inline: auto; }
+  header { background: var(--bg); border-radius: var(--radius); padding: clamp(28px, 4vw, 52px) clamp(20px, 4vw, 48px) clamp(90px, 14vw, 170px); }
+  header .col { display: grid; gap: 16px; justify-items: start; }
+  header :global(.tag) { background: #fff !important; }
+  .lead { font-size: 1.25rem; line-height: 1.6; }
+  .cover-row { margin-top: calc(-1 * clamp(66px, 11vw, 130px)); padding-inline: clamp(14px, 4vw, 48px); }
+  .text { max-width: 700px; padding-top: 40px; display: grid; gap: 32px; }
+  .sample { padding: 12px 18px; border: 2px dashed var(--ink); border-radius: 14px; font-size: .9375rem; }
+</style>

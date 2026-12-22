@@ -1,0 +1,10 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PostSearch from '../../components/PostSearch.astro';
+import { getPosts } from '../../lib/posts';
+const posts = await getPosts();
+---
+<Layout title="Bài viết" description="Toàn bộ bài viết trên blog, tìm theo từ khóa hoặc lọc theo chủ đề.">
+  <div class="pagehead"><div class="wrap"><h1>Bài viết</h1><p>Tìm theo từ khóa, gõ không dấu cũng được, hoặc chọn một chủ đề.</p></div></div>
+  <section class="wrap band" aria-label="Danh sách bài viết"><h2 class="sr">Danh sách bài viết</h2><PostSearch posts={posts} /></section>
+</Layout>

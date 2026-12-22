@@ -1,0 +1,18 @@
+---
+import { Image } from 'astro:assets';
+import { SCENES } from '../lib/art';
+import type { Post } from '../lib/posts';
+
+interface Props { post: Post; sizes?: string; priority?: boolean }
+const { post, sizes = '(max-width: 700px) 100vw, 400px', priority = false } = Astro.props;
+const { image, imageAlt = '', art } = post.data;
+---
+<div class="cover">
+  {image
+    ? <Image src={image} alt={imageAlt} widths={[400, 800, 1200]} sizes={sizes} loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : 'auto'} />
+    : <svg viewBox="0 0 1200 630" preserveAspectRatio="xMidYMid slice" aria-hidden="true" set:html={SCENES[art]} />}
+</div>
+<style>
+  .cover { overflow: hidden; border-radius: var(--radius); aspect-ratio: 1200 / 630; }
+  .cover > :global(*) { width: 100%; height: 100%; object-fit: cover; }
+</style>
